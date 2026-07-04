@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+
+# Generated datasets — regenerate from source + COCO with crop_maker
+_crop_maker_out/
+crops/
+yolo/
+
+#venv
+.venv/
