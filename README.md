@@ -3,15 +3,18 @@
 Turn a **Make Sense COCO export** (frames + bounding boxes) into ready-to-train
 data:
 
-- `crops/<class>/` — one cropped image per box, foldered by class → a classifier
-  dataset (e.g. `occupied/`, `vacant/`).
-- `yolo/` — a flat YOLO detection dataset (`images/`, `labels/`, `data.yaml`).
+- `crops_classifier/<class>/` — one cropped image per box, foldered by class → a
+  classifier dataset (e.g. `occupied/`, `vacant/`).
+- `crop_yolo_detect/` — a flat YOLO detection dataset (`images/`, `labels/`,
+  `data.yaml`).
 
 Boxes are read in the same **EXIF-corrected** orientation Make Sense displays,
 so crops and labels line up with what you drew — no separate auto-orient pass.
 
 Self-contained: the only third-party dependency is **Pillow**. Copy this folder
 anywhere and point it at any COCO-labelled image folder.
+
+![Crop Maker GUI](docs/gui.png)
 
 ## Install
 
@@ -57,9 +60,9 @@ Class indices for YOLO are assigned by ascending `category_id` (so `id 1 → 0`,
 
 ```
 <out>/
-  crops/
+  crops_classifier/
     <class>/ *.jpg            # classifier crops, one per box
-  yolo/
+  crop_yolo_detect/
     images/  *.jpg            # EXIF-corrected frames
     labels/  *.txt            # "<cls> <cx> <cy> <w> <h>", normalized
     data.yaml
@@ -76,3 +79,7 @@ Frames with no boxes get an empty `.txt` (valid YOLO background images).
 - If a frame's on-disk size (after EXIF correction) doesn't match the COCO
   `width`/`height`, it's flagged — that usually means the box coordinates won't
   line up for that frame.
+- For tilted boxes (Make Sense exports a rotated box as a `segmentation`
+  polygon), the classifier crop blackens everything outside the polygon so a
+  neighbouring object doesn't bleed into the corners. Boxes tinier than 5 px per
+  side are skipped as degenerate.
